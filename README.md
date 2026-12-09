@@ -8,7 +8,7 @@ Built as a zero-build static web app (`HTML` + `CSS` + `ES Modules` + `Leaflet`)
 
 ## Features
 
-- **Map-First Dark Interface**: Fullscreen obsidian dark map centered on Sri Lanka (`CartoDB Dark Matter` + coastal GeoJSON silhouette, with an automatic offline SVG map fallback).
+- **Map-First Dark Interface**: Fullscreen obsidian dark map centered on Sri Lanka (dark-themed `OpenStreetMap` tiles + coastal GeoJSON silhouette, with an automatic offline SVG map fallback).
 - **4 Distinct Categories with Custom Icons**:
   - **Local Legends** (Amber crest) — Ancient kings, sacred peaks, cursed shores, and mythic origins.
   - **Ghost Encounters** (Spectral cyan spirit) — Roadside apparitions, misty estates, and haunted ramparts.
