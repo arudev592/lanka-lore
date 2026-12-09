@@ -85,6 +85,10 @@ body {
   font-family: var(--font-sans);
 }
 
+.leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(82%) contrast(96%) saturate(32%);
+}
+
 .leaflet-control-attribution {
   background: rgba(7, 11, 17, 0.72) !important;
   color: var(--text-muted) !important;
@@ -360,6 +364,8 @@ body {
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: all 0.16s ease;
   text-decoration: none;
