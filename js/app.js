@@ -129,11 +129,10 @@ function initMap() {
       interactive: false
     }).addTo(map);
 
-    // Dark basemap tiles (CartoDB Dark Matter)
-    window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd',
+    // Dark-themed OpenStreetMap basemap tiles (no API key required)
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap &copy; CARTO'
+      attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
 
     state.markerLayer = window.L.layerGroup().addTo(map);
