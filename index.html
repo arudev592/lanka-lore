@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Lanka Lore — Folklore, Ghosts &amp; Fables Map of Sri Lanka</title>
+  <meta
+    name="description"
+    content="An interactive dark-themed map of Sri Lanka where anyone can explore and mark local legends, ghost encounters, folk stories, and fables."
+  />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Fullscreen Interactive Map Canvas -->
+    <main class="map-stage" aria-label="Interactive Folklore Map of Sri Lanka">
+      <div id="map" class="map-canvas" tabindex="0"></div>
+      <div id="fallback-map" class="fallback-map hidden" aria-hidden="true"></div>
+    </main>
+
+    <!-- Top Floating HUD -->
+    <header class="hud-top">
+      <div class="brand-cluster glass-panel">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5c1.8 2.4 3.5 5 4.2 8.2.5 2.3.4 4.8-.7 7.1-1 2.2-2.7 3.7-4.5 3.7s-3.3-1.4-3.7-3.6c-.4-2.1-.6-4.5.1-7 .7-2.6 2.3-5.6 4.6-8.4z" />
+            <circle cx="12.2" cy="12" r="1.4" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="app-title">Lanka Lore</h1>
+          <p id="pin-summary" class="brand-subtitle">Loading stories…</p>
+        </div>
+
+        <div class="hud-divider"></div>
+
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search legends, places…"
+            aria-label="Search stories or places"
+            autocomplete="off"
+          />
+        </div>
+
+        <button
+          id="btn-browse-list"
+          class="icon-btn"
+          type="button"
+          title="Browse all stories"
+          aria-label="Browse all stories"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h10" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="action-cluster">
+        <button id="btn-reset-view" class="glass-btn" type="button" title="Center on Sri Lanka">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+          </svg>
+          <span class="hide-sm">Center</span>
+        </button>
+
+        <div class="menu-wrap">
+          <button id="btn-data-menu" class="glass-btn" type="button" title="Export or Import JSON" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4" />
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <span class="hide-sm">Share / Data</span>
+          </button>
+          <div id="data-dropdown" class="dropdown-menu glass-panel hidden" role="menu">
+            <button id="btn-export-json" class="dropdown-item" type="button" role="menuitem">
+              Export All Pins (.json)
+            </button>
+            <label class="dropdown-item file-label" role="menuitem" tabindex="0">
+              Import Pins (.json)
+              <input id="input-import-json" type="file" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <button id="btn-add-pin" class="primary-cta" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>Pin a Story</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Pin-Drop Instruction Banner -->
+    <div id="pin-mode-banner" class="pin-mode-banner glass-panel hidden" role="status" aria-live="polite">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span>Click anywhere on the map of Sri Lanka to drop your story pin</span>
+      <button id="btn-cancel-pin-mode" class="banner-cancel" type="button">Cancel</button>
+    </div>
+
+    <!-- Bottom Floating Category Legend & Filter Bar -->
+    <nav class="hud-bottom" aria-label="Story category filters">
+      <div id="category-bar" class="category-bar glass-panel"></div>
+    </nav>
+
+    <!-- Story List Drawer (Browse / Search Results) -->
+    <aside id="list-drawer" class="side-drawer side-drawer-left glass-panel hidden" aria-label="Story directory">
+      <div class="drawer-header">
+        <div>
+          <h2>Island Archive</h2>
+          <p id="list-count" class="drawer-subtitle">0 stories</p>
+        </div>
+        <button id="btn-close-list" class="icon-btn" type="button" aria-label="Close directory">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="story-list-items" class="story-list-items"></div>
+    </aside>
+
+    <!-- Story Reader Drawer (Shown when clicking any icon on the map) -->
+    <article id="story-reader" class="side-drawer side-drawer-right glass-panel hidden" aria-label="Story reader">
+      <div class="reader-topbar">
+        <span id="reader-category-badge" class="category-badge"></span>
+        <div class="reader-topbar-actions">
+          <button id="btn-prev-story" class="icon-btn" type="button" title="Previous story" aria-label="Previous story">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <button id="btn-next-story" class="icon-btn" type="button" title="Next story" aria-label="Next story">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+          <button id="btn-close-reader" class="icon-btn" type="button" title="Close story" aria-label="Close story">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="reader-scroll">
+        <h2 id="reader-title" class="reader-title"></h2>
+
+        <div class="reader-meta">
+          <span id="reader-location" class="meta-chip"></span>
+          <span id="reader-era" class="meta-chip"></span>
+          <span id="reader-author" class="meta-chip"></span>
+        </div>
+
+        <div id="reader-coords" class="reader-coords"></div>
+
+        <div id="reader-body" class="reader-body"></div>
+      </div>
+
+      <footer class="reader-footer">
+        <button id="btn-copy-link" class="glass-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+          <span>Copy Link</span>
+        </button>
+
+        <a id="btn-github-submit" class="glass-btn hidden" target="_blank" rel="noopener noreferrer">
+          Submit to GitHub
+        </a>
+
+        <button id="btn-delete-story" class="danger-btn hidden" type="button">
+          Remove Pin
+        </button>
+      </footer>
+    </article>
+
+    <!-- Add Story Modal -->
+    <div id="add-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-title">Mark a Story on Sri Lanka</h2>
+            <p id="modal-coords-label" class="drawer-subtitle"></p>
+          </div>
+          <button id="btn-close-modal" class="icon-btn" type="button" aria-label="Close form">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="story-form" class="story-form">
+          <div class="field-group">
+            <label class="field-label">Category</label>
+            <div id="form-category-picker" class="category-picker"></div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="input-title">Story Title *</label>
+              <input
+                id="input-title"
+                name="title"
+                type="text"
+                required
+                maxlength="90"
+                placeholder="e.g., The Midnight Lantern of Trinco"
+              />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="input-location">Location / Village *</label>
+              <input
+                id="input-location"
+                name="location"
+                type="text"
+                required
+                maxlength="90"
+                placeholder="e.g., Galle Fort, Southern Province"
+              />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="input-author">Storyteller (Optional)</label>
+              <input
+                id="input-author"
+                name="author"
+                type="text"
+                maxlength="50"
+                placeholder="Anonymous Wanderer"
+              />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="input-era">Era / Mood (Optional)</label>
+              <input
+                id="input-era"
+                name="era"
+                type="text"
+                maxlength="40"
+                placeholder="e.g., 1980s, Full Moon, Oral Lore"
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="input-story">The Full Story *</label>
+            <textarea
+              id="input-story"
+              name="story"
+              required
+              rows="6"
+              placeholder="Tell the legend, sighting, folktale, or fable in full detail…"
+            ></textarea>
+          </div>
+
+          <input id="input-lat" name="lat" type="hidden" />
+          <input id="input-lng" name="lng" type="hidden" />
+
+          <div class="modal-footer">
+            <button id="btn-repick-location" class="glass-btn" type="button">
+              Repick Spot on Map
+            </button>
+            <button class="primary-cta" type="submit">
+              Publish Pin to Map
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="toast glass-panel hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Leaflet JS (with fallback handled in app.js if offline) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
